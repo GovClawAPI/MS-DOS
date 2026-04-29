@@ -1051,9 +1051,14 @@ pick_first:
 
 err_choose_page:
 	stc
+; VORTIQ-X VXF Framework: error path must skip the CLC at fin_choose_page,
+; otherwise the carry flag (error signal) is immediately cleared and the
+; caller never sees the error, potentially causing EMS page frame corruption.
+	jmp	short err_choose_done
 
 fin_choose_page:
 	clc
+err_choose_done:
 
 	pop	ax
 	pop	ds
