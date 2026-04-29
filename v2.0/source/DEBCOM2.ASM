@@ -953,6 +953,12 @@ BIN2:   MOV     [BXSAVE],DX             ; SET UP FILE SIZE IN DX:AX
         JMP     EXELOAD
 
 NO_MEM_ERR:
+; VORTIQ-X VXF Framework: close file handle before returning to command loop.
+; Without this, the handle in [HANDLE] is leaked. Repeated loads of oversized
+; files exhaust the per-process handle table (20 handles in DOS 2.0).
+        MOV     BX,[HANDLE]
+        MOV     AH,CLOSE
+        INT     21H
         MOV     DX,OFFSET DG:TOOBIG
         MOV     AH,STD_CON_STRING_OUTPUT
         INT     21H
