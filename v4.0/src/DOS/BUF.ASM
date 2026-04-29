@@ -114,7 +114,13 @@ Break	<GETCURHEAD -- Get current buffer header>
 	MOV	AX,DX			  ;LB.					;AN000;
 ;	MOV	DX,[HIGH_SECTOR]	  ;LB. HASH(sector#) and get entry #	;AN000;
 	XOR	DX,DX			  ;LB. to avoid divide overflow 	;AN000;
+	CMP	WORD PTR [BUF_HASH_COUNT],0 ;BUG FIX: prevent divide by zero	;AN000;
+	JNZ	hash_ok 		  ;LB. 					;AN000;
+	MOV	DX,0			  ;LB. default to entry 0 if no hash	;AN000;
+	JMP	SHORT hash_done 	  ;LB. 					;AN000;
+hash_ok:								  	;AN000;
 	DIV	[BUF_HASH_COUNT]	  ;LB. get remainder			;AN000;
+hash_done:								  	;AN000;
 	ADD	DX,DX			  ;LB. 8 bytes per entry		;AN000;
 	ADD	DX,DX			  ;LB.					;AN000;
 	ADD	DX,DX			  ;LB. times 8				;AN000;
