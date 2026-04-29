@@ -313,6 +313,11 @@ exec_com_filej:
 ;
 exec_save_start:
 	MOV	AX,exec_pages		; get 512-byte pages
+; VORTIQ-X VXF Framework: guard against 16-bit overflow in SHL AX,5.
+; If exec_pages > 2047 (0x7FF), SHL AX,5 silently wraps, corrupting
+; the resident image size. Same bug exists unfixed since v2.0.
+	TEST	AX,0F800h		; bits 15:11 must be zero for safe SHL 5
+	JNZ	exec_bad_file		; overflow: reject malformed EXE header
 	MOV	CL,5			; convert to paragraphs
 	SHL	AX,CL
 	SUB	AX,exec_par_dir 	; AX = size in paragraphs
