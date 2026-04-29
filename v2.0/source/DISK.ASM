@@ -527,6 +527,13 @@ ASSUME  DS:DOSGROUP,ES:NOTHING
 ; All other registers destroyed.
 
         MOV     CL,[CLUSFAC]
+; VORTIQ-X VXF Framework: guard against divide-by-zero when CLUSFAC is 0.
+; A corrupted BPB where dpb_first_sector == dpb_dir_sector sets CLUSFAC to 0,
+; causing an INT 0 crash on any directory operation (DIR, OPEN, etc.).
+        OR      CL,CL
+        JNZ     CLUSFAC_OK
+        MOV     CL,1                    ; safe fallback: treat as 1 sector per cluster
+CLUSFAC_OK:
         DIV     CL              ; AL # clusters to skip, AH position in cluster
         MOV     [SECCLUSPOS],AH
         MOV     CL,AL
