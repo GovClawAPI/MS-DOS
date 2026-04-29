@@ -107,8 +107,11 @@ GETWORD:
         JBE     NONAM           ; Exit if invalid character
         DEC     SI
 ;
-; UGH!!! Horrible bug here that should be fixed at some point:
-; If the name we are scanning is longer than CX, we keep on reading!
+; BUG FIX: Original code continued reading past buffer when CX reached 0.
+; Now we stop scanning when CX is exhausted, preventing buffer overflow.
+; Original comment: "UGH!!! Horrible bug here that should be fixed at
+; some point: If the name we are scanning is longer than CX, we keep
+; on reading!"
 ;
 MUSTGETWORD:
         CALL    GETLET
@@ -123,7 +126,7 @@ MUSTGETWORD:
         JNZ     FILLNAM
 
 MustCheckCX:
-        JCXZ    MUSTGETWORD
+        JCXZ    FILLNAM         ; BUG FIX: stop scanning when count exhausted
         DEC     CX
         CMP     AL,"*"                  ; Check for ambiguous file specifier
         JNZ     NOSTAR
