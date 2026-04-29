@@ -1401,6 +1401,12 @@ OPENOK:
         CALL    DOSET
         OR      AL,AL
         JZ      NEXTSEARCH
+; BUG FIX: Close the FCB opened at SRCHLOOP since queue rejected it
+        PUSH    AX
+        MOV     DX,OFFSET DG:SRCHFCB
+        MOV     AH,FCB_CLOSE
+        INT     21H
+        POP     AX
         XCHG    AL,[FULLFLAG]           ;Know AL non-zero
         OR      AL,AL
         JNZ     NEXTSEARCH              ;Only print message once
