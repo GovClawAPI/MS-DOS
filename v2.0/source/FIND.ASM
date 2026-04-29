@@ -283,6 +283,8 @@ str_ok:
         mov     al,1                    ;empty: no matches(!?)
         jmp     done
 move_char:
+        cmp     cx,st_buf_size          ;BUG FIX: check buffer bounds
+        jge     bad_str_err             ; overflow: string too long
         stosb                           ;put in buffer
         inc     cx                      ;increment string length
         jmp     move_str
