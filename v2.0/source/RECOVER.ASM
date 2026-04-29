@@ -588,6 +588,8 @@ nam0:   inc     byte ptr [si]           ;increment file name
         cmp     byte ptr [si],'9'
         jle     nam1
         mov     byte ptr [si],'0'
+        cmp     si,(offset dg: dirent)+4 ; BUG FIX: don't underflow past "FILE" prefix
+        jle     direrr                  ; overflow: more than 9999 files
         dec     si
         jmp     nam0
 
