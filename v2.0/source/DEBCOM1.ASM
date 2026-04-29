@@ -429,6 +429,8 @@ STRNGLP:
         JNZ     GRET                    ; If not, we're done
         INC     SI                      ; Yes - skip second one
 STOSTRG:
+        CMP     BX,OFFSET DG:(BYTEBUF+255) ; BUG FIX: bounds check on string buffer
+        JAE     PERR                    ; overflow: string too long
         MOV     [BX],AL                 ; Put new char in list
         INC     BX
         JMP     SHORT STRNGLP           ; Get more characters
